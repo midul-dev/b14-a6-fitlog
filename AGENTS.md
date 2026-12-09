@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # FitLog (`b14-a6-fitlog`) — Agent Guide
 
-FitLog is a dark-themed workout library and personal workout planner built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **DaisyUI v5**, and **React Toastify**.
+FitLog is a dark-themed workout library and personal workout planner built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **DaisyUI v5**, **Better Auth** (MongoDB adapter + Google OAuth + Email/Password), and **React Toastify**.
 
 > **Note:** `CLAUDE.md` references `@AGENTS.md`, so keep this file up to date as the single source of truth for coding agents. Always preserve the `nextjs-agent-rules` block above.
 
@@ -50,8 +50,14 @@ src/
 │   │   └── loading.tsx             # My Plan loading skeleton
 │   ├── workouts/
 │   │   └── page.tsx                # Placeholder route currently returning <div>null</div>
+│   ├── (auth)/
+│   │   ├── _components/
+│   │   │   └── AuthForm.tsx        # Shared client auth form (email/password + Google OAuth)
+│   │   ├── sign-in/page.tsx        # "/sign-in" page
+│   │   └── sign-up/page.tsx        # "/sign-up" page
+│   ├── api/auth/[...all]/route.ts  # Better Auth Next.js route handler (GET, POST)
 │   └── copmponents/                # NOTE: Intentional/existing spelling ("copmponents", not "components")
-│       ├── Navbar.tsx              # Client component: active link styling, Plan/Saved counts, mobile dropdown
+│       ├── Navbar.tsx              # Client component: active link styling, Plan/Saved counts, auth controls, mobile dropdown
 │       ├── Hero.tsx                # Server component: banner hero CTA linking to #cards
 │       ├── Fitness.tsx             # Async server component: fetches all workouts and renders FitnessCard grid
 │       ├── FitnessCard.tsx         # Server component: card linking to /exercise/[id]
@@ -65,12 +71,19 @@ src/
 ├── context/
 │   └── FitDataContext.tsx          # Client Context: savedPlan, todaysPlan, isDone state
 ├── lib/
+│   ├── auth.ts                     # Better Auth server instance (MongoDB adapter, email/password, Google)
+│   ├── auth-client.ts              # Better Auth React client (signIn, signUp, useSession, signOut)
 │   └── fitnessData.tsx             # getFitnessData() -> fetches https://api.api-store.workers.dev/api/fitlog
 └── types/
     └── dataType.tsx                # IData interface
 ```
 
 ## Data & State Flow
+
+- **Authentication**:
+  - Server config in `src/lib/auth.ts` uses `betterAuth` with `@better-auth/mongo-adapter` (`MONGODB_URI` or `mongodb://localhost:27017/database`), `emailAndPassword`, and `socialProviders.google` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`).
+  - Client hooks/actions in `src/lib/auth-client.ts` export `signIn`, `signUp`, `useSession`, and `signOut`.
+  - Route handler at `src/app/api/auth/[...all]/route.ts` mounts `toNextJsHandler(auth)`.
 
 - **API Endpoints**:
   - List all workouts: `GET https://api.api-store.workers.dev/api/fitlog` (`src/lib/fitnessData.tsx`)

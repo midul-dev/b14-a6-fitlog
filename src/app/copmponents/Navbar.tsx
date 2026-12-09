@@ -4,8 +4,10 @@ import React, { useContext } from "react";
 import logo from "@/assets/logo.png";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { Bounce, toast } from "react-toastify";
 import { FitDataContext } from "@/context/FitDataContext";
+import { signOut, useSession } from "@/lib/auth-client";
 import { IData } from "@/types/dataType";
 
 const Navbar = () => {
@@ -13,7 +15,24 @@ const Navbar = () => {
     savedPlan: IData[];
     todaysPlan: IData[];
   };
+  const { data: session } = useSession();
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success("Signed out successfully.", {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: true,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+      theme: "dark",
+      transition: Bounce,
+    });
+    router.refresh();
+  };
 
   const getNavClass = (path: string) =>
     pathname === path
@@ -79,6 +98,42 @@ const Navbar = () => {
               {savedPlan.length}
             </span>
           </Link>
+
+          <div className="h-4 w-px bg-[#25282D]" />
+
+          {session?.user ? (
+            <div className="flex items-center gap-3">
+              <span className="max-w-[140px] truncate text-xs font-medium text-gray-300">
+                {session.user.name || session.user.email}
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="cursor-pointer rounded-md border border-[#30343A] bg-[#111318] px-3 py-1.5 text-[11px] font-semibold text-gray-300 transition hover:border-[#454A52] hover:bg-[#191A1D] hover:text-white"
+              >
+                Sign Out
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/sign-in"
+                className={`rounded-md border px-3 py-1.5 text-[11px] font-semibold transition ${
+                  pathname === "/sign-in"
+                    ? "border-[#C2F800] bg-[#1A2312] text-[#C2F800]"
+                    : "border-[#30343A] bg-[#111318] text-gray-300 hover:border-[#454A52] hover:text-white"
+                }`}
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/sign-up"
+                className="rounded-md bg-[#C2F800] px-3 py-1.5 text-[11px] font-bold text-black transition hover:bg-[#b1e600]"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* ================= MOBILE MENU ================= */}
@@ -142,6 +197,46 @@ const Navbar = () => {
                 </span>
               </Link>
             </li>
+
+            <div className="my-2 border-t border-[#242528]" />
+
+            {session?.user ? (
+              <>
+                <li className="px-4 py-1.5 text-[11px] font-medium text-gray-400">
+                  <span className="truncate p-0 hover:bg-transparent">
+                    {session.user.name || session.user.email}
+                  </span>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="rounded-lg px-4 py-2.5 text-xs font-semibold text-gray-300 hover:bg-[#191A1D] hover:text-white"
+                  >
+                    Sign Out
+                  </button>
+                </li>
+              </>
+            ) : (
+              <>
+                <li>
+                  <Link
+                    href="/sign-in"
+                    className={getNavClass("/sign-in")}
+                  >
+                    Sign In
+                  </Link>
+                </li>
+                <li className="mt-1">
+                  <Link
+                    href="/sign-up"
+                    className="rounded-lg bg-[#C2F800] px-4 py-2 text-center text-xs font-bold text-black hover:bg-[#b1e600]"
+                  >
+                    Sign Up
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
         </div>
       </div>
